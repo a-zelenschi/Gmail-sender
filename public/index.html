@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mail Sender</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="flex items-center justify-center min-h-screen bg-gray-100">
+  <div class="bg-white p-6 rounded-xl shadow-lg w-full max-w-md">
+    <h1 class="text-3xl font-bold mb-4 text-center text-blue-600">
+      📧 Send Email
+    </h1>
+
+    <input
+      id="name"
+      type="text"
+      placeholder="Your Name"
+      class="w-full border border-gray-300 p-2 rounded mb-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
+    />
+
+    <input
+      id="email"
+      type="email"
+      placeholder="Your Email"
+      class="w-full border border-gray-300 p-2 rounded mb-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
+    />
+
+    <textarea
+      id="message"
+      placeholder="Your Message"
+      class="w-full border border-gray-300 p-2 rounded mb-3 h-28 focus:outline-none focus:ring-2 focus:ring-blue-400"
+    ></textarea>
+
+    <button
+      onclick="sendMail()"
+      class="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600 transition"
+    >
+      Send
+    </button>
+
+    <p id="status" class="text-center text-sm mt-3 text-gray-600"></p>
+  </div>
+
+  <script>
+    async function sendMail() {
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const message = document.getElementById("message").value.trim();
+      const status = document.getElementById("status");
+
+      if (!name || !email || !message) {
+        status.innerText = "❌ All fields are required.";
+        status.className = "text-center text-sm mt-3 text-red-600";
+        return;
+      }
+
+      status.innerText = "⏳ Sending...";
+      status.className = "text-center text-sm mt-3 text-gray-500";
+
+      try {
+        const res = await fetch("/api/mail/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, message }),
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          status.innerText = "✅ Email sent successfully!";
+          status.className = "text-center text-sm mt-3 text-green-600";
+        } else {
+          status.innerText = "❌ Failed to send email.";
+          status.className = "text-center text-sm mt-3 text-red-600";
+        }
+      } catch (error) {
+        status.innerText = "⚠️ Error connecting to server.";
+        status.className = "text-center text-sm mt-3 text-red-600";
+      }
+    }
+  </script>
+</body>
+</html>
